@@ -1,3 +1,10 @@
+# UNRELEASED
+
+Docstrings (for tools, groups, and commands), as well as option and positional argument
+descriptions, now support a small subset of Markdown: `**bold**`/`__bold__`, `*italic*`/`_italic_`,
+`` `inline code` ``, and fenced (` ``` `) code blocks, which are rendered verbatim and are not
+word-wrapped.
+
 # 1.2.1 -- 21 Nov 2026
 
 `net.lewisship.cli-tools:`

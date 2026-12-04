@@ -204,3 +204,36 @@ A common case is to handle mutually exclusive arguments:
 
 Note that unlike a validate function for an option or argument, these are expressions that can leverage
 local symbols (such as `alpha` and `numeric`) and not functions that are passed a value.
+
+## Markdown in Documentation
+
+Docstrings (for commands, groups, and tools), option descriptions, and positional argument
+descriptions may use a small, familiar subset of Markdown:
+
+* `**bold**` or `__bold__`
+* `*italic*` or `_italic_`
+* `` `inline code` ``
+* fenced code blocks, delimited by lines consisting of three backticks (`` ``` ``), optionally
+  followed by a language tag (which is ignored)
+
+```clojure
+(defcommand configure
+  "Configures the system for some thing.
+
+  Most values are read from `~/.config/app/config.edn`; see the **Configuration**
+  section below for details.
+
+  ```
+  {:host \"...\"
+   :port 1234}
+  ```"
+  ...)
+```
+
+Fenced code blocks are printed verbatim: lines inside the block are not word-wrapped, not
+merged with neighboring lines, and are not scanned for Markdown formatting. All other text is
+word-wrapped, as usual, to fit the terminal width.
+
+When ANSI output is disabled, the formatting markers are simply removed; the text is still
+readable. This is not a full Markdown implementation: nested emphasis (e.g., `**bold _and italic_**`)
+and other advanced Markdown features are not supported.

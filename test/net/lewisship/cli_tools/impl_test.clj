@@ -1,6 +1,7 @@
 (ns net.lewisship.cli-tools.impl-test
   (:require [clojure.test :refer [deftest is are use-fixtures]]
             [clj-commons.ansi :as ansi]
+            [net.lewisship.cli-tools.terminal :as terminal]
             [net.lewisship.cli-tools.test :as test]
             [net.lewisship.cli-tools.impl :as impl :refer [compile-interface]]))
 
@@ -202,3 +203,28 @@
 
     "" nil
     ))
+
+(def ^:private rebuild-docstring #'impl/rebuild-docstring)
+
+(deftest rebuild-docstring-supports-inline-markdown-and-fenced-code
+  (is (= "Demonstrates bold, italic, and code.\n\n(+ 1 2)\n\nMore text after code."
+         (->> "Demonstrates **bold**, *italic*, and `code`.\n\n```\n(+ 1 2)\n```\n\nMore text after code."
+              rebuild-docstring
+              (apply ansi/compose)))))
+
+(deftest rebuild-docstring-preserves-code-block-layout
+  ;; Code block content is not merged with neighboring lines, nor reflowed. Any
+  ;; indentation beyond the docstring's own common indentation (here, 2 spaces,
+  ;; as is conventional for a multi-line docstring) is preserved as-is.
+  (is (= "Before.\n\n(let [x 1]\n  (inc x))\n\nAfter."
+         (->> "Before.\n\n  ```\n  (let [x 1]\n    (inc x))\n  ```\n\n  After."
+              rebuild-docstring
+              (apply ansi/compose)))))
+
+(def ^:private wrap-and-indent #'impl/wrap-and-indent)
+
+(deftest wrap-and-indent-supports-inline-markdown
+  (binding [terminal/*terminal-width* 200]
+    (is (= "Use bold and italic text."
+           (->> (wrap-and-indent 0 "Use **bold** and *italic* text.")
+                (apply ansi/compose))))))

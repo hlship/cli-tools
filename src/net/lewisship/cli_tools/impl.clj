@@ -2,6 +2,7 @@
   "Private namespace for implementation details for new.lewisship.cli-tools, subject to change."
   (:require [clojure.string :as string]
             [clj-commons.ansi :as ansi :refer [compose pout perr]]
+            [net.lewisship.cli-tools.markdown :as markdown]
             [net.lewisship.cli-tools.styles :refer [style]]
             [net.lewisship.cli-tools.terminal :refer [*terminal-width*]]
             [clojure.tools.cli :as cli]
@@ -198,9 +199,25 @@
       (recur result line more-lines))))
 
 
+(defn- render-block-lines
+  "Converts a single block (as produced by markdown/split-blocks) into a seq of
+  compose-ready lines.  Code blocks are rendered verbatim, line-by-line, in the
+  :markdown-code style, without being merged with neighboring lines or scanned
+  for inline Markdown.  Text blocks are merged (via combine-lines) into long lines
+  ready for word-wrapping, and are scanned for inline Markdown (bold, italic,
+  inline code)."
+  [{:keys [type lines]}]
+  (if (= type :code)
+    (map (fn [line] [(style :markdown-code) line]) lines)
+    (->> lines
+         combine-lines
+         (map markdown/parse-inline))))
+
 (defn- rebuild-docstring
   "Breaks a docstring into individual lines, strips out common indent, then rebuilds
-  consecutive lines into long lines ready for word-wrapping."
+  consecutive lines into long lines ready for word-wrapping.  Fenced (```) code blocks
+  are identified and preserved verbatim; remaining text is scanned for basic Markdown
+  formatting (bold, italic, inline code)."
   [docstring]
   (let [docstring' (string/trim docstring)
         indent+lines (->> docstring'
@@ -214,21 +231,27 @@
                  (let [indentation (reduce min non-zero-indents)]
                    (map #(strip-indent indentation %) indent+lines)))]
     (->> lines'
-         combine-lines
+         markdown/split-blocks
+         (mapcat render-block-lines)
          ;; Add hard breaks after each long line
          (interpose "\n"))))
 
 (defn- wrap-and-indent
   "Splits the line, indenting subsequent lines by the indentation amount.
   If the terminal width less the indent is below 1, just returns the lines 
-  separated by newlines."
+  separated by newlines.
+
+  Any line that is a plain string is first scanned for inline Markdown formatting
+  (bold, italic, inline code); lines that are already composed (e.g., the result
+  of [[rebuild-docstring]]) are passed through unchanged."
   [indent & lines]
   (let [width (- *terminal-width* indent)
         width' (if (pos? width)
                  width
                  *terminal-width*)
-        indent-block (apply str "\n" (repeat indent " "))]
-    (->> (apply ansi/wrap width' lines)
+        indent-block (apply str "\n" (repeat indent " "))
+        lines' (map #(if (string? %) (markdown/parse-inline %) %) lines)]
+    (->> (apply ansi/wrap width' lines')
          (interpose indent-block))))
 
 (defn- print-summary
@@ -782,9 +805,9 @@
 
 (defn extract-command-title
   [command-map]
-  (or (:title command-map)
-      (-> command-map :doc first-sentence)
-      (-> command-map :group-doc first-sentence)
+  (or (some-> (:title command-map) markdown/parse-inline)
+      (some-> command-map :doc first-sentence markdown/parse-inline)
+      (some-> command-map :group-doc first-sentence markdown/parse-inline)
       (when (-> command-map :subs seq)
         (let [{command-count true
                group-count false} (->> command-map
