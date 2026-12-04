@@ -147,6 +147,26 @@
               (binding [ansi/*color-enabled* false]
                 (invoke-command "--unknown")))))
 
+(deftest markdown-rendering-end-to-end
+  ;; Verifies that Markdown (bold, italic, inline code, and fenced code blocks) in a
+  ;; command's docstring and option descriptions is rendered: formatting markers are
+  ;; stripped from the output, and fenced code is preserved verbatim, on its own line(s),
+  ;; distinct from the surrounding, reflow-able prose.
+  ;;
+  ;; A dedicated namespace (net.lewisship.markdown-demo-ns) is used so that this command
+  ;; doesn't show up in the other tests in this file that enumerate every command of the
+  ;; "harness" tool.
+  (binding [ansi/*color-enabled* false]
+    (let [{:keys [status out]} (dispatch-with-result {:tool-name  "harness"
+                                                       :namespaces '[net.lewisship.markdown-demo-ns]
+                                                       :arguments  ["markdown-demo" "-h"]})]
+      (is (= 0 status))
+      (is (string/includes? out "Demonstrates bold and italic text, and inline code."))
+      (is (string/includes? out "\n(+ 1 2)\n"))
+      (is (not (string/includes? out "**")))
+      (is (not (string/includes? out "`")))
+      (is (string/includes? out "A bold flag description")))))
+
 (defn invoke-with-version
   [& args]
   (dispatch-with-result {:tool-name  "harness"

@@ -18,7 +18,10 @@
    :search-term         :italic
    :option-name         :bold.green
    :no-command-match    :bold
-   :unknown-term        :red})
+   :unknown-term        :red
+   :markdown-bold       :bold
+   :markdown-italic     :italic
+   :markdown-code       :cyan})
 
 (def ^:dynamic *style-overrides* default-styles)
 
