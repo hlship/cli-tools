@@ -1,7 +1,7 @@
 {:paths ["src"
          "resources"]
 
- :deps  {org.clj-commons/pretty   {:mvn/version "3.11.0"}
+ :deps  {org.clj-commons/pretty   {:mvn/version "3.11.1"}
          org.clj-commons/humanize {:mvn/version "1.2"}}
 
  :net.lewisship.build/scm
@@ -28,7 +28,7 @@
   :pom
   {:extra-deps {org.clojure/tools.cli {:mvn/version "1.4.256" :optional true}
                 babashka/fs           {:mvn/version "0.5.34" :optional true}
-                babashka/process      {:mvn/version "0.6.25" :optional true}
+                babashka/process      {:mvn/version "0.6.26" :optional true}
                 selmer/selmer         {:mvn/version "1.13.5" :optional true}
                 org.babashka/cli      {:mvn/version "0.12.92" :optional true}}}
 
@@ -36,7 +36,7 @@
   {:override-deps {org.clojure/clojure ^:antq/exclude {:mvn/version "1.11.4"}}}
 
   :lint
-  {:deps      {clj-kondo/clj-kondo {:mvn/version "2026.10.26"}}
+  {:deps      {clj-kondo/clj-kondo {:mvn/version "2026.12.07"}}
    :main-opts ["-m" "clj-kondo.main" "--lint" "src" "test"]}
 
   :build
