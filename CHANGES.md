@@ -1,4 +1,4 @@
-# UNRELEASED
+# 1.3.0 -- 12 Dec 2026
 
 Docstrings (for tools, groups, and commands), as well as option and positional argument
 descriptions, now support a small subset of Markdown: `**bold**`/`__bold__`, `*italic*`/`_italic_`,
