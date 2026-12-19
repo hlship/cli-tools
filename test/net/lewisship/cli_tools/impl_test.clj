@@ -199,12 +199,32 @@
 
     "In namespace x.y.z, we do this thing." "In namespace x.y.z, we do this thing"
 
+    "Find files in\n  the workspace. Then print a report." "Find files in the workspace"
+
+    "Use namespace x.y.z\r\n\t to find files. More details." "Use namespace x.y.z to find files"
+
+    "Find files\n  in the workspace\n \t\nThen print a report." "Find files in the workspace"
+
     nil nil
 
     "" nil
+
+    " \n\t" nil
     ))
 
 (def ^:private rebuild-docstring #'impl/rebuild-docstring)
+
+(deftest wrapped-command-title
+  (let [doc "Find matching files\n  in the selected directory. Show details.\n\n  The full description."
+        render-title #(apply ansi/compose (impl/extract-command-title %))]
+    (is (= "Find matching files in the selected directory"
+           (render-title {:doc doc})))
+    (is (= "Find matching files in the selected directory"
+           (render-title {:group-doc doc})))
+    (is (= "Manual title."
+           (render-title {:doc doc :title "Manual title."})))
+    (is (= "Find matching files in the selected directory. Show details.\n\nThe full description."
+           (apply ansi/compose (rebuild-docstring doc))))))
 
 (deftest rebuild-docstring-supports-inline-markdown-and-fenced-code
   (is (= "Demonstrates bold, italic, and code.\n\n(+ 1 2)\n\nMore text after code."
