@@ -1,3 +1,14 @@
+# 1.4.0 -- 23 Dec 2026
+
+* Command and group names in help, usage, and error output now highlight the prefix that uniquely identifies them,
+  using the new `:command-prefix` and `:command-suffix` styles
+* Styles may be overridden with the `CLI_TOOLS_STYLES` environment variable, an EDN map
+* A style override of `:none` disables that style
+* `net.lewisship.cli-tools.styles/*style-overrides*` now defaults to nil, rather than to `default-styles`
+* fix: A command summary taken from a docstring is no longer cut off where the first sentence wraps onto a new line [#78](https://github.com/hlship/cli-tools/issues/78)
+
+[Closed Issues](https://github.com/hlship/cli-tools/milestone/16?closed=1)
+
 # 1.3.0 -- 12 Dec 2026
 
 Docstrings (for tools, groups, and commands), as well as option and positional argument
