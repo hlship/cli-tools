@@ -36,7 +36,7 @@
     (try
       (some-> (System/getenv "CLI_TOOLS_STYLES")
               edn/read-string)
-      (catch Exception e
+      (catch Exception _
         (ansi/perr [:yellow "WARNING: Could not parse environment var CLI_TOOLS_STYLES"])))))
 
 (defn style
