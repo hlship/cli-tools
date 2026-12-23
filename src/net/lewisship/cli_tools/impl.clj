@@ -151,16 +151,18 @@
              (if optional "*" "+")))))
 
 (defn first-sentence
+  "Returns the first sentence of the first paragraph, joining wrapped lines."
   [s]
   (when (string? s)
-    (let [s' (-> s
-                 string/trim
-                 string/split-lines
-                 first
-                 (string/split #"\s*\.(?:\s+|$)")
-                 first)]
-      (when-not (string/blank? s')
-        s'))))
+    (let [paragraph (->> s
+                         string/trim
+                         string/split-lines
+                         (take-while (complement string/blank?))
+                         (map string/trim)
+                         (string/join " "))
+          sentence (first (string/split paragraph #"\s*\.(?:\s+|$)"))]
+      (when-not (string/blank? sentence)
+        sentence))))
 
 (defn- indentation-of-line
   [line]
