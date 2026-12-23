@@ -10,6 +10,6 @@ Options:
   [0;1m-h, --help[m     This command summary
 
 Commands:
-   [0;32;1mdefault[m: Default command summary
-  [0;32;1mexplicit[m: Explicit command summary
-      [0;32;1mhelp[m: List available commands
+   [0;32;1;4md[0;32;1mefault[m: Default command summary
+  [0;32;1;4me[0;32;1mxplicit[m: Explicit command summary
+      [0;32;1;4mh[0;32;1melp[m: List available commands

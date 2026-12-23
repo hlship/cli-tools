@@ -1,1 +1,1 @@
-[0;32;1mgroup-test: group[m is incomplete; [0;32;1mecho[m, [0;32;1medit[m, or [0;32;1mnested[m could follow; use [0;32;1mgroup-test[m [0;32;1mgroup[m [0;32;1m--help[m (or [0;32;1m-h[m) to list commands
+[0;32;1mgroup-test[m [0;32;1;4mg[0;32;1mroup[m is incomplete; [0;32;1;4mec[0;32;1mho[m, [0;32;1;4med[0;32;1mit[m, or [0;32;1;4mn[0;32;1mested[m could follow; use [0;32;1mgroup-test[m [0;32;1;4mg[0;32;1mroup[m [0;32;1m--help[m (or [0;32;1m-h[m) to list commands
