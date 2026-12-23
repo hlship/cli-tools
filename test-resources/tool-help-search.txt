@@ -1,3 +1,3 @@
 One command matches [0;3mexp[m:
 
-[0;32;1mexplicit[m: Explicit command summary
+[0;32;1;4me[0;32;1mxplicit[m: Explicit command summary

@@ -13,6 +13,10 @@
    :option-default      :italic
    :parse-error         :red
    :missing-doc         :yellow.italic
+   ; Prefix of command/group name that uniquely identifies it
+   :command-prefix      :underlined
+   ; Remainder of command/group name after prefix
+   :command-suffix      nil
    :command             :bold
    :subgroup-label      :italic
    :search-term         :italic

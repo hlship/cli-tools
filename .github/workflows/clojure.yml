@@ -24,7 +24,7 @@ jobs:
           distribution: 'corretto'
 
       - name: Install clojure tools
-        uses: DeLaGuardo/setup-clojure@13.7.0
+        uses: DeLaGuardo/setup-clojure@13.8.0
         with:
           cli: 1.12.8.1686
 

@@ -6,12 +6,12 @@ Options:
   [0;1m-h, --help[m     This command summary
 
 Commands:
-           [0;32;1mcollect[m: Collect key and value
-         [0;32;1mconfigure[m: Configures the system for some thing
-  [0;32;1mdefault-variants[m: Different option defaults
-              [0;32;1mhelp[m: List available commands
-          [0;32;1min-order[m: Execute remote command
-         [0;32;1mpass-thru[m: For testing :pass-through option
-          [0;32;1mset-mode[m: Sets the execution mode
-         [0;32;1mtool-info[m: Echoes the tool name and root command map keys
-          [0;32;1mvalidate[m: validate command
+           [0;32;1;4mcol[0;32;1mlect[m: Collect key and value
+         [0;32;1;4mcon[0;32;1mfigure[m: Configures the system for some thing
+  [0;32;1;4md[0;32;1mefault-variants[m: Different option defaults
+              [0;32;1;4mh[0;32;1melp[m: List available commands
+          [0;32;1;4mi[0;32;1mn-order[m: Execute remote command
+         [0;32;1;4mp[0;32;1mass-thru[m: For testing :pass-through option
+          [0;32;1;4ms[0;32;1met-mode[m: Sets the execution mode
+         [0;32;1;4mt[0;32;1mool-info[m: Echoes the tool name and root command map keys
+          [0;32;1;4mv[0;32;1malidate[m: validate command
