@@ -1,6 +1,8 @@
 (ns net.lewisship.cli-tools.styles
   "Defines styles (ANSI fonts) for output from cli-tools."
-  {:added "0.16.0"})
+  {:added "0.16.0"}
+  (:require [clj-commons.ansi :as ansi]
+            [clojure.edn :as edn]))
 
 (def default-styles
   {:invalid-input       :yellow
@@ -27,10 +29,20 @@
    :markdown-italic     :italic
    :markdown-code       :cyan})
 
-(def ^:dynamic *style-overrides* default-styles)
+(def ^:dynamic *style-overrides* nil)
+
+(def ^:private *env-styles
+  (delay
+    (try
+      (some-> (System/getenv "CLI_TOOLS_STYLES")
+              edn/read-string)
+      (catch Exception e
+        (ansi/perr [:yellow "WARNING: Could not parse environment var CLI_TOOLS_STYLES"])))))
 
 (defn style
-  "Retrieves a style; searches in *default-styles* first and, if not found, then in the default-styles."
+  "Retrieves a style; searches in *default-styles* first,
+  then the parsed CLI_TOOLS_STYLES env var, then default styles."
   [k]
   (or (get *style-overrides* k)
+      (get @*env-styles k)
       (get default-styles k)))
