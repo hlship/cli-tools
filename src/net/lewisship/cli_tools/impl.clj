@@ -29,6 +29,15 @@
 
 (def ^:private supported-keywords #{:in-order :pass-through :args :options :command :title :let :validate})
 
+(defn- format-command-name
+  [value]
+  (if (string? value)
+    value
+    (let [[prefix suffix] value]
+      (list
+        [(style :command-prefix) prefix]
+        [(style :command-suffix) suffix]))))
+
 (defn- formatted-command-names
   [command-root command-names]
   (loop [command-map command-root
@@ -36,10 +45,11 @@
          [command-name & more-command-names] command-names]
     (if (nil? command-name)
       (interpose " " result)
-      (let [{:keys [formatted-name subs]} (get command-map command-name)]
+      (let [{:keys [split-command-name subs]} (get command-map command-name)]
         (recur subs
-               ;; Fall back to the plain name if the command map has no formatted name
-               (conj result (or formatted-name command-name))
+               ;; Fall back to the plain name if the command map has no split name
+               (conj result (format-command-name
+                              (or split-command-name command-name)))
                more-command-names)))))
 
 (defn- compose-command-path
@@ -867,10 +877,10 @@
       (pout "\nCommands:"))
 
     ;; Commands (including sub-groups) inside this command
-    (doseq [{:keys [fn formatted-name] :as command-map} sorted-command-maps]
+    (doseq [{:keys [fn split-command-name] :as command-map} sorted-command-maps]
       (pout
         "  "
-        [{:width command-name-width'} [(style :command-path) formatted-name]]
+        [{:width command-name-width'} [(style :command-path) (format-command-name split-command-name)]]
         ": "
         [(when-not fn (style :subgroup-label))
          (wrap-and-indent indent
@@ -969,12 +979,19 @@
   [tool-name]
   (abort [(style :tool-name) tool-name] ": no command provided" (use-help-message tool-name)))
 
+(defn- formatter-for
+  [command-map]
+  (fn [command-name]
+    (if-let [value (get-in command-map [command-name :split-command-name])]
+      (format-command-name value)
+      command-name)))
+
 (defn- incomplete
   [command-path command-map matchable-terms]
   (abort
     (compose-command-path command-path)
     " is incomplete; "
-    (compose-list matchable-terms {:formatter #(get-in command-map [% :formatted-name])})
+    (compose-list matchable-terms {:formatter (formatter-for command-map)})
     " could follow; use "
     (compose-command-path command-path)
     " "
@@ -982,7 +999,7 @@
 
 (defn- no-match
   [tool-name command-map command-path term matched-terms matchable-terms]
-  (let [formatter #(or (get-in command-map [% :formatted-name]) %)
+  (let [formatter (formatter-for command-map)
         body (if (-> matched-terms count pos?)
                (list "could match "
                      (compose-list matched-terms {:formatter formatter}))
@@ -1141,15 +1158,12 @@
             {}
             ns-vals)))
 
-(defn- compose-formatted-name
+(defn- split-command-name
   [command-name prefix-length]
   (if (= prefix-length (count command-name))
-    [(style :command-prefix) command-name]
-    (list
-      [(style :command-prefix)
-       (subs command-name 0 prefix-length)]
-      [(style :command-suffix)
-       (subs command-name prefix-length)])))
+    command-name
+    [(subs command-name 0 prefix-length)
+     (subs command-name prefix-length)]))
 
 (defn- build-command-group
   [descriptor path command]
@@ -1171,8 +1185,8 @@
                            trie/invert
                            (update-vals count))
         subs' (reduce-kv (fn [subs command-name prefix-length]
-                           (assoc-in subs [command-name :formatted-name]
-                                     (compose-formatted-name command-name prefix-length)))
+                           (assoc-in subs [command-name :split-command-name]
+                                     (split-command-name command-name prefix-length)))
                          subs
                          prefix-lengths)
         doc' (or doc

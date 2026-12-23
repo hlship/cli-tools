@@ -18,6 +18,9 @@ The most common usages to override are:
 - :command-path (default :bold.green) used when writing the command path
 - :command-prefix (default :underlined) decorates the initial characters of a command the uniquely identify it
 
+In an override, the special value :none is converted to nil; :none is used to prevent a search to the next
+level.
+
 Example:
 
 ```clojure

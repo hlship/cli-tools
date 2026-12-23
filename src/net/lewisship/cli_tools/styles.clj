@@ -43,6 +43,9 @@
   "Retrieves a style; searches in *default-styles* first,
   then the parsed CLI_TOOLS_STYLES env var, then default styles."
   [k]
-  (or (get *style-overrides* k)
-      (get @*env-styles k)
-      (get default-styles k)))
+  (let [value (or (get *style-overrides* k)
+                  (get @*env-styles k)
+                  (get default-styles k))]
+    (if (= value :none)
+      nil
+      value)))
